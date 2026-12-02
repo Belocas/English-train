@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>There Is: Afirma, Nega, Pergunta - English Train</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Fredoka', cursive, sans-serif; user-select: none; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #fde68a; outline-offset: 4px; }
+    .bounce-emoji { animation: bounce 1.5s infinite alternate; }
+    @keyframes bounce { 0% { transform: translateY(0) rotate(-2deg); } 100% { transform: translateY(-10px) rotate(2deg); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 p-3 text-white sm:p-6">
+  <main class="mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-4 border-teal-500/30 bg-slate-800 p-4 text-center shadow-2xl sm:min-h-[600px] sm:p-7">
+    <section id="start-screen" class="my-auto flex flex-col items-center justify-center space-y-5 py-4">
+      <a href="index.html" class="self-start rounded-full bg-slate-700 px-4 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">← Menu inicial</a>
+      <div class="bounce-emoji text-7xl" aria-hidden="true">💬❓</div>
+      <div>
+        <p class="text-sm font-bold uppercase tracking-[0.25em] text-teal-300">English Train · 2.º ano</p>
+        <h1 class="mt-2 text-4xl font-black tracking-wide text-teal-300 sm:text-5xl">THERE IS: AFIRMA, NEGA, PERGUNTA</h1>
+        <p class="mt-3 text-lg text-indigo-200">Treina a forma afirmativa, negativa e interrogativa!</p>
+      </div>
+      <div class="w-full max-w-lg rounded-2xl border border-teal-500/20 bg-slate-900/60 p-4 text-left text-sm text-slate-300">
+        <p class="mb-2 text-center text-base font-bold text-teal-300">🎯 COMO JOGAR</p>
+        <ul class="space-y-1.5 pl-5">
+          <li class="list-disc"><strong class="text-white">Afirmativa:</strong> There is a cat.</li>
+          <li class="list-disc"><strong class="text-white">Negativa:</strong> There isn’t a cat.</li>
+          <li class="list-disc"><strong class="text-white">Interrogativa:</strong> Is there a cat?</li>
+          <li class="list-disc">Lê a pista e escolhe a frase certa.</li>
+        </ul>
+      </div>
+      <button id="start-button" type="button" class="rounded-full bg-gradient-to-r from-teal-400 to-cyan-400 px-9 py-4 text-xl font-extrabold text-slate-900 shadow-lg transition hover:scale-105 hover:from-teal-300 hover:to-cyan-300 active:scale-95">COMEÇAR A PRATICAR 💬</button>
+    </section>
+
+    <section id="game-screen" class="hidden flex-1 flex-col justify-between" aria-labelledby="question-title">
+      <div>
+        <header class="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 sm:px-4">
+          <a href="index.html" class="shrink-0 rounded-full bg-slate-700 px-3 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">Menu</a>
+          <p id="question-count" class="text-sm font-bold text-teal-300 sm:text-base" aria-live="polite">Frase 1 de 10</p>
+          <p id="score-display" class="shrink-0 text-base font-bold text-emerald-400 sm:text-lg" aria-label="Pontuação">⭐ 0</p>
+        </header>
+        <div class="mb-5 h-3 w-full overflow-hidden rounded-full border border-slate-700 bg-slate-900" role="progressbar" aria-label="Progresso do jogo" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-teal-500 to-cyan-300 transition-all duration-300"></div>
+        </div>
+
+        <p id="form-label" class="mb-3 inline-block rounded-full bg-teal-500/15 px-4 py-1.5 text-sm font-bold text-teal-200">Forma afirmativa</p>
+        <div class="mb-5 flex min-h-44 flex-col items-center justify-center rounded-3xl border-2 border-teal-500/20 bg-slate-900/60 px-4 py-5">
+          <div id="scene-image" class="text-7xl sm:text-8xl" aria-hidden="true"></div>
+          <p id="scene-clue" class="mt-3 text-lg font-semibold text-teal-100"></p>
+        </div>
+        <h2 id="question-title" class="mb-4 text-xl font-bold text-white sm:text-2xl">Qual é a frase correta?</h2>
+        <div id="sentence-options" class="mx-auto grid w-full max-w-2xl gap-3" role="group" aria-label="Frases para escolher"></div>
+        <p id="feedback" class="mt-4 min-h-8 text-lg font-bold text-indigo-200" role="status" aria-live="polite">Observa a pista com atenção.</p>
+      </div>
+      <button id="next-button" type="button" class="mx-auto mt-5 hidden rounded-full bg-teal-400 px-7 py-3 font-extrabold text-slate-900 transition hover:bg-teal-300">Próxima frase →</button>
+    </section>
+
+    <section id="end-screen" class="my-auto hidden flex-col items-center justify-center space-y-5 py-4" aria-labelledby="end-title">
+      <a href="index.html" class="self-start rounded-full bg-slate-700 px-4 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">← Menu inicial</a>
+      <div id="final-emoji" class="bounce-emoji text-8xl" aria-hidden="true">🏆</div>
+      <div><h2 id="end-title" class="text-3xl font-black text-teal-300">ÓTIMO TRABALHO!</h2><p class="mt-2 text-lg text-slate-300">Já praticaste as três formas de There is!</p></div>
+      <div class="my-2 w-full max-w-sm rounded-3xl border border-teal-500/30 bg-slate-900/80 p-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pontuação final</p>
+        <p id="final-score" class="my-1 text-5xl font-black text-emerald-400">0 pontos</p>
+        <p id="accuracy-text" class="mt-2 text-sm font-semibold text-slate-300">Acertaste em 0 de 10 frases.</p>
+      </div>
+      <button id="replay-button" type="button" class="rounded-full bg-gradient-to-r from-teal-400 to-cyan-400 px-8 py-4 text-lg font-extrabold text-slate-900 shadow-lg transition hover:scale-105 hover:from-teal-300 hover:to-cyan-300">JOGAR OUTRA VEZ 🔄</button>
+    </section>
+  </main>
+
+  <script>
+    const scenes = [
+      { image: "🐱", article: "a", noun: "cat", location: "on the chair", exists: true },
+      { image: "🍎", article: "an", noun: "apple", location: "on the table", exists: true },
+      { image: "🐶", article: "a", noun: "dog", location: "in the garden", exists: true },
+      { image: "🌳", article: "a", noun: "tree", location: "in the park", exists: true },
+      { image: "🚲", article: "a", noun: "bicycle", location: "in the garage", exists: true },
+      { image: "📚", article: "a", noun: "book", location: "on the shelf", exists: true },
+      { image: "🪟", article: "a", noun: "window", location: "in the bedroom", exists: true },
+      { image: "🏠", article: "a", noun: "house", location: "on the street", exists: true },
+      { image: "✈️", article: "an", noun: "airplane", location: "at the airport", exists: true },
+      { image: "🍌", article: "a", noun: "banana", location: "in the kitchen", exists: true },
+      { image: "🐸", article: "a", noun: "frog", location: "by the pond", exists: true },
+      { image: "⚽", article: "a", noun: "ball", location: "in the playground", exists: true },
+      { image: "🐦", article: "a", noun: "bird", location: "in the tree", exists: false },
+      { image: "🚗", article: "a", noun: "car", location: "in the street", exists: false },
+      { image: "🍰", article: "a", noun: "cake", location: "on the plate", exists: false },
+      { image: "🐰", article: "a", noun: "rabbit", location: "in the box", exists: false },
+      { image: "☂️", article: "an", noun: "umbrella", location: "by the door", exists: false },
+      { image: "🧸", article: "a", noun: "teddy", location: "on the bed", exists: false },
+      { image: "🚌", article: "a", noun: "bus", location: "at the bus stop", exists: false },
+      { image: "🪑", article: "a", noun: "chair", location: "in the room", exists: false }
+    ];
+
+    const formLabels = { affirmative: "Forma afirmativa", negative: "Forma negativa", interrogative: "Forma interrogativa" };
+    const questionsPerGame = 10;
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+    const options = document.getElementById("sentence-options");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-button");
+    const progressBar = document.getElementById("progress-bar");
+    const progressTrack = progressBar.parentElement;
+    let roundScenes = [], questionIndex = 0, score = 0, solved = 0, currentForm = "", canAnswer = true;
+
+    function shuffle(items) { const result = [...items]; for (let i = result.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [result[i], result[j]] = [result[j], result[i]]; } return result; }
+
+    function startGame() {
+      const presentScenes = shuffle(scenes.filter((scene) => scene.exists));
+      const absentScenes = shuffle(scenes.filter((scene) => !scene.exists));
+      roundScenes = [];
+
+      for (let index = 0; index < questionsPerGame; index++) {
+        const form = ["affirmative", "negative", "interrogative"][index % 3];
+        if (form === "affirmative") roundScenes.push({ ...presentScenes[index % presentScenes.length], form });
+        else if (form === "negative") roundScenes.push({ ...absentScenes[index % absentScenes.length], form });
+        else roundScenes.push({ ...shuffle(scenes)[0], form });
+      }
+
+      questionIndex = 0; score = 0; solved = 0;
+      document.getElementById("score-display").textContent = "⭐ 0";
+      startScreen.classList.add("hidden"); endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden"); gameScreen.classList.add("flex");
+      loadQuestion();
+    }
+
+    function formsForScene(scene) {
+      const affirmative = `There is ${scene.article} ${scene.noun} ${scene.location}.`;
+      const negative = `There isn’t ${scene.article} ${scene.noun} ${scene.location}.`;
+      const interrogative = `Is there ${scene.article} ${scene.noun} ${scene.location}?`;
+      return { affirmative, negative, interrogative };
+    }
+
+    function loadQuestion() {
+      canAnswer = true;
+      const scene = roundScenes[questionIndex];
+      const formNames = ["affirmative", "negative", "interrogative"];
+      currentForm = scene.form || formNames[questionIndex % formNames.length];
+
+      document.getElementById("question-count").textContent = `Frase ${questionIndex + 1} de ${roundScenes.length}`;
+      document.getElementById("form-label").textContent = formLabels[currentForm];
+      document.getElementById("scene-image").textContent = scene.image;
+
+      let clue = "";
+      if (currentForm === "affirmative") clue = `O objeto está na imagem. Diz que existe ${scene.article === "an" ? "o" : "um(a)"} ${scene.noun}.`;
+      if (currentForm === "negative") clue = `O objeto não está aqui. Diz que não existe.`;
+      if (currentForm === "interrogative") clue = `Faz uma pergunta: será que existe ${scene.article === "an" ? "o" : "um(a)"} ${scene.noun}?`;
+      document.getElementById("scene-clue").textContent = clue;
+
+      feedback.textContent = "Observa a pista com atenção."; feedback.className = "mt-4 min-h-8 text-lg font-bold text-indigo-200";
+      nextButton.classList.add("hidden"); options.replaceChildren();
+
+      const correct = formsForScene(scene)[currentForm];
+      const all = Object.values(formsForScene(scene));
+      shuffle(all).forEach((text, index) => {
+        const button = document.createElement("button");
+        button.type = "button"; button.lang = "en";
+        button.className = "min-h-20 rounded-2xl border-2 border-slate-600 bg-slate-900/70 px-4 py-4 text-left text-lg font-bold text-white shadow-md transition hover:border-teal-300 hover:bg-slate-700 sm:text-xl";
+        button.setAttribute("aria-label", `Opção ${index + 1}: ${text}`);
+        button.textContent = text;
+        button.addEventListener("click", () => chooseSentence(text === correct, button));
+        options.appendChild(button);
+      });
+
+      progressBar.style.width = `${(questionIndex / roundScenes.length) * 100}%`; progressTrack.setAttribute("aria-valuenow", String(questionIndex));
+      options.firstElementChild.focus();
+    }
+
+    function chooseSentence(isCorrect, selectedButton) {
+      if (!canAnswer) return;
+      if (!isCorrect) {
+        feedback.textContent = "Quase! Observa o início da frase e o ponto ou sinal de interrogação.";
+        feedback.className = "mt-4 min-h-8 text-lg font-bold text-amber-200";
+        selectedButton.classList.remove("border-slate-600", "bg-slate-900/70"); selectedButton.classList.add("border-amber-400", "bg-amber-500/10"); selectedButton.disabled = true;
+        return;
+      }
+      canAnswer = false; solved++; score += 100;
+      document.getElementById("score-display").textContent = `⭐ ${score}`;
+      options.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+      selectedButton.classList.remove("border-slate-600", "bg-slate-900/70"); selectedButton.classList.add("border-emerald-400", "bg-emerald-600/30");
+      feedback.textContent = "Certo! Excelente uso de There is! ⭐"; feedback.className = "mt-4 min-h-8 text-lg font-bold text-emerald-300";
+      progressBar.style.width = `${((questionIndex + 1) / roundScenes.length) * 100}%`; progressTrack.setAttribute("aria-valuenow", String(questionIndex + 1));
+      nextButton.textContent = questionIndex === roundScenes.length - 1 ? "Ver resultado 🏆" : "Próxima frase →";
+      nextButton.classList.remove("hidden"); nextButton.focus();
+    }
+
+    function nextQuestion() {
+      questionIndex++;
+      if (questionIndex < roundScenes.length) return loadQuestion();
+      gameScreen.classList.add("hidden"); gameScreen.classList.remove("flex"); endScreen.classList.remove("hidden"); endScreen.classList.add("flex");
+      document.getElementById("final-score").textContent = `${score} pontos`;
+      document.getElementById("accuracy-text").textContent = `Acertaste em ${solved} de ${roundScenes.length} frases.`;
+      document.getElementById("final-emoji").textContent = solved === roundScenes.length ? "🏆" : "💬";
+      document.getElementById("replay-button").focus();
+    }
+
+    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("replay-button").addEventListener("click", startGame);
+    nextButton.addEventListener("click", nextQuestion);
+  </script>
+</body>
+</html>

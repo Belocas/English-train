@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Completa o There Is - English Train</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Fredoka', cursive, sans-serif; user-select: none; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #fde68a; outline-offset: 4px; }
+    .bounce-emoji { animation: bounce 1.5s infinite alternate; }
+    @keyframes bounce { 0% { transform: translateY(0) rotate(-2deg); } 100% { transform: translateY(-10px) rotate(2deg); } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 p-3 text-white sm:p-6">
+  <main class="mx-auto flex min-h-[calc(100vh-1.5rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-4 border-lime-500/30 bg-slate-800 p-4 text-center shadow-2xl sm:min-h-[600px] sm:p-7">
+    <section id="start-screen" class="my-auto flex flex-col items-center justify-center space-y-5 py-4">
+      <a href="index.html" class="self-start rounded-full bg-slate-700 px-4 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">← Menu inicial</a>
+      <div class="bounce-emoji text-7xl" aria-hidden="true">✏️❓</div>
+      <div>
+        <p class="text-sm font-bold uppercase tracking-[0.25em] text-lime-300">English Train · 2.º ano</p>
+        <h1 class="mt-2 text-4xl font-black tracking-wide text-lime-300 sm:text-5xl">COMPLETA O THERE IS</h1>
+        <p class="mt-3 text-lg text-indigo-200">Completa frases sobre coisas que existem, não existem ou queremos perguntar!</p>
+      </div>
+      <div class="w-full max-w-lg rounded-2xl border border-lime-500/20 bg-slate-900/60 p-4 text-left text-sm text-slate-300">
+        <p class="mb-2 text-center text-base font-bold text-lime-300">✏️ COMO JOGAR</p>
+        <ul class="space-y-1.5 pl-5">
+          <li class="list-disc">Observa a imagem: existe algo, não existe ou estamos a perguntar?</li>
+          <li class="list-disc">Completa o começo da frase com a palavra certa.</li>
+          <li class="list-disc">Pratica 10 frases por ronda, escolhidas de 50 diferentes.</li>
+        </ul>
+      </div>
+      <button id="start-button" type="button" class="rounded-full bg-gradient-to-r from-lime-400 to-emerald-400 px-9 py-4 text-xl font-extrabold text-slate-900 shadow-lg transition hover:scale-105 hover:from-lime-300 hover:to-emerald-300 active:scale-95">COMEÇAR A COMPLETAR ✏️</button>
+    </section>
+
+    <section id="game-screen" class="hidden flex-1 flex-col justify-between" aria-labelledby="question-title">
+      <div>
+        <header class="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 sm:px-4">
+          <a href="index.html" class="shrink-0 rounded-full bg-slate-700 px-3 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">Menu</a>
+          <p id="question-count" class="text-sm font-bold text-lime-300 sm:text-base" aria-live="polite">Frase 1 de 10</p>
+          <p id="score-display" class="shrink-0 text-base font-bold text-emerald-400 sm:text-lg" aria-label="Pontuação">⭐ 0</p>
+        </header>
+        <div class="mb-5 h-3 w-full overflow-hidden rounded-full border border-slate-700 bg-slate-900" role="progressbar" aria-label="Progresso do jogo" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-lime-500 to-emerald-300 transition-all duration-300"></div>
+        </div>
+        <p id="form-label" class="mb-3 inline-block rounded-full bg-lime-500/15 px-4 py-1.5 text-sm font-bold text-lime-200">Algo existe</p>
+        <div class="mb-5 flex min-h-40 flex-col items-center justify-center rounded-3xl border-2 border-lime-500/20 bg-slate-900/60 px-4 py-5">
+          <div id="scene-image" class="text-7xl sm:text-8xl" aria-hidden="true"></div>
+          <p id="scene-clue" class="mt-3 text-lg font-semibold text-lime-100">Escolhe a estrutura correta.</p>
+        </div>
+        <h2 id="question-title" class="mb-4 text-xl font-bold text-white sm:text-2xl">Completa a frase!</h2>
+        <p id="sentence-preview" class="mb-4 rounded-2xl border border-slate-600 bg-slate-950/50 px-4 py-4 text-xl font-bold text-white sm:text-2xl" lang="en"></p>
+        <div id="word-options" class="mx-auto grid w-full max-w-2xl grid-cols-2 gap-3" role="group" aria-label="Palavras para completar"></div>
+        <p id="feedback" class="mt-4 min-h-8 text-lg font-bold text-indigo-200" role="status" aria-live="polite">Escolhe o que falta.</p>
+      </div>
+      <button id="next-button" type="button" class="mx-auto mt-5 hidden rounded-full bg-lime-400 px-7 py-3 font-extrabold text-slate-900 transition hover:bg-lime-300">Próxima frase →</button>
+    </section>
+
+    <section id="end-screen" class="my-auto hidden flex-col items-center justify-center space-y-5 py-4" aria-labelledby="end-title">
+      <a href="index.html" class="self-start rounded-full bg-slate-700 px-4 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">← Menu inicial</a>
+      <div id="final-emoji" class="bounce-emoji text-8xl" aria-hidden="true">🏆</div>
+      <div><h2 id="end-title" class="text-3xl font-black text-lime-300">FRASES COMPLETAS!</h2><p class="mt-2 text-lg text-slate-300">Aprendeste a dizer que existe, não existe ou perguntar!</p></div>
+      <div class="my-2 w-full max-w-sm rounded-3xl border border-lime-500/30 bg-slate-900/80 p-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pontuação final</p>
+        <p id="final-score" class="my-1 text-5xl font-black text-emerald-400">0 pontos</p>
+        <p id="accuracy-text" class="mt-2 text-sm font-semibold text-slate-300">Completaste 0 de 10 frases.</p>
+      </div>
+      <button id="replay-button" type="button" class="rounded-full bg-gradient-to-r from-lime-400 to-emerald-400 px-8 py-4 text-lg font-extrabold text-slate-900 shadow-lg transition hover:scale-105 hover:from-lime-300 hover:to-emerald-300">JOGAR OUTRA VEZ 🔄</button>
+    </section>
+  </main>
+
+  <script>
+    const simpleQuestions = [
+      { form:"affirmative", image:"🐱", clue:"Há um gato na cadeira.", text:"There is a cat on the chair.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🐱", clue:"Não há gato na cadeira.", text:"There isn’t a cat on the chair.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🐱", clue:"Pergunta se há um gato.", text:"Is there a cat on the chair?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🍎", clue:"Há uma maçã na mesa.", text:"There is an apple on the table.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🍎", clue:"Não há maçã na mesa.", text:"There isn’t an apple on the table.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🍎", clue:"Pergunta se há uma maçã.", text:"Is there an apple on the table?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🐶", clue:"Há um cão no jardim.", text:"There is a dog in the garden.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🐶", clue:"Não há cão no jardim.", text:"There isn’t a dog in the garden.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🐶", clue:"Pergunta se há um cão.", text:"Is there a dog in the garden?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🌳", clue:"Há uma árvore no parque.", text:"There is a tree in the park.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🌳", clue:"Não há árvore no parque.", text:"There isn’t a tree in the park.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🌳", clue:"Pergunta se há uma árvore.", text:"Is there a tree in the park?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🚲", clue:"Há uma bicicleta na garagem.", text:"There is a bicycle in the garage.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🚲", clue:"Não há bicicleta na garagem.", text:"There isn’t a bicycle in the garage.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🚲", clue:"Pergunta se há uma bicicleta.", text:"Is there a bicycle in the garage?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"📚", clue:"Há um livro na estante.", text:"There is a book on the shelf.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"📚", clue:"Não há livro na estante.", text:"There isn’t a book on the shelf.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"📚", clue:"Pergunta se há um livro.", text:"Is there a book on the shelf?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🪟", clue:"Há uma janela no quarto.", text:"There is a window in the bedroom.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🪟", clue:"Não há janela no quarto.", text:"There isn’t a window in the bedroom.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🪟", clue:"Pergunta se há uma janela.", text:"Is there a window in the bedroom?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🏠", clue:"Há uma casa na rua.", text:"There is a house on the street.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🏠", clue:"Não há casa na rua.", text:"There isn’t a house on the street.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🏠", clue:"Pergunta se há uma casa.", text:"Is there a house on the street?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"✈️", clue:"Há um avião no aeroporto.", text:"There is an airplane at the airport.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"✈️", clue:"Não há avião no aeroporto.", text:"There isn’t an airplane at the airport.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"✈️", clue:"Pergunta se há um avião.", text:"Is there an airplane at the airport?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🍌", clue:"Há uma banana na cozinha.", text:"There is a banana in the kitchen.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🍌", clue:"Não há banana na cozinha.", text:"There isn’t a banana in the kitchen.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🍌", clue:"Pergunta se há uma banana.", text:"Is there a banana in the kitchen?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🐸", clue:"Há uma rã junto ao lago.", text:"There is a frog by the pond.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🐸", clue:"Não há rã junto ao lago.", text:"There isn’t a frog by the pond.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🐸", clue:"Pergunta se há uma rã.", text:"Is there a frog by the pond?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"⚽", clue:"Há uma bola no recreio.", text:"There is a ball in the playground.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"⚽", clue:"Não há bola no recreio.", text:"There isn’t a ball in the playground.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"⚽", clue:"Pergunta se há uma bola.", text:"Is there a ball in the playground?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🦆", clue:"Há um pato no lago.", text:"There is a duck in the lake.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🦆", clue:"Não há pato no lago.", text:"There isn’t a duck in the lake.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🦆", clue:"Pergunta se há um pato.", text:"Is there a duck in the lake?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🧸", clue:"Há um ursinho na cama.", text:"There is a teddy on the bed.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🧸", clue:"Não há ursinho na cama.", text:"There isn’t a teddy on the bed.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🧸", clue:"Pergunta se há um ursinho.", text:"Is there a teddy on the bed?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🐟", clue:"Há um peixe no aquário.", text:"There is a fish in the aquarium.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🐟", clue:"Não há peixe no aquário.", text:"There isn’t a fish in the aquarium.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🐟", clue:"Pergunta se há um peixe.", text:"Is there a fish in the aquarium?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🎒", clue:"Há uma mochila na escola.", text:"There is a backpack in the classroom.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🎒", clue:"Não há mochila na escola.", text:"There isn’t a backpack in the classroom.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"interrogative", image:"🎒", clue:"Pergunta se há uma mochila.", text:"Is there a backpack in the classroom?", options:["Is there","There is","There isn’t","Are there"] },
+      { form:"affirmative", image:"🪑", clue:"Há uma cadeira na sala.", text:"There is a chair in the room.", options:["There is","There isn’t","Is there","There are"] },
+      { form:"negative", image:"🪑", clue:"Não há cadeira na sala.", text:"There isn’t a chair in the room.", options:["There isn’t","There is","Isn’t there","Is there"] },
+      { form:"affirmative", image:"📚📚", clue:"Há dois livros na estante.", text:"There are two books on the shelf." },
+      { form:"negative", image:"📚📚", clue:"Não há livros na estante.", text:"There aren’t any books on the shelf." },
+      { form:"interrogative", image:"📚📚", clue:"Pergunta se há livros.", text:"Are there any books on the shelf?" },
+      { form:"affirmative", image:"🐶🐶", clue:"Há dois cães no jardim.", text:"There are two dogs in the garden." },
+      { form:"negative", image:"🐶🐶", clue:"Não há cães no jardim.", text:"There aren’t any dogs in the garden." },
+      { form:"interrogative", image:"🐶🐶", clue:"Pergunta se há cães.", text:"Are there any dogs in the garden?" },
+      { form:"affirmative", image:"🪑🪑", clue:"Há duas cadeiras na sala.", text:"There are two chairs in the room." },
+      { form:"negative", image:"🪑🪑", clue:"Não há cadeiras na sala.", text:"There aren’t any chairs in the room." },
+      { form:"interrogative", image:"🪑🪑", clue:"Pergunta se há cadeiras.", text:"Are there any chairs in the room?" },
+      { form:"affirmative", image:"🍎🍎", clue:"Há maçãs na mesa.", text:"There are apples on the table." },
+      { form:"negative", image:"🍎🍎", clue:"Não há maçãs na mesa.", text:"There aren’t any apples on the table." },
+      { form:"interrogative", image:"🍎🍎", clue:"Pergunta se há maçãs.", text:"Are there any apples on the table?" },
+      { form:"affirmative", image:"🌳🌳", clue:"Há árvores no parque.", text:"There are trees in the park." },
+      { form:"negative", image:"🌳🌳", clue:"Não há árvores no parque.", text:"There aren’t any trees in the park." },
+      { form:"interrogative", image:"🌳🌳", clue:"Pergunta se há árvores.", text:"Are there any trees in the park?" },
+      { form:"affirmative", image:"⚽⚽", clue:"Há bolas no recreio.", text:"There are balls in the playground." },
+      { form:"negative", image:"⚽⚽", clue:"Não há bolas no recreio.", text:"There aren’t any balls in the playground." },
+      { form:"interrogative", image:"⚽⚽", clue:"Pergunta se há bolas.", text:"Are there any balls in the playground?" }
+    ];
+
+    const formLabels = { affirmative:"Algo existe", negative:"Não existe", interrogative:"Vamos perguntar" };
+    const questionsPerGame = 10;
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+    const sentencePreview = document.getElementById("sentence-preview");
+    const wordOptions = document.getElementById("word-options");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-button");
+    const progressBar = document.getElementById("progress-bar");
+    const progressTrack = progressBar.parentElement;
+    let roundQuestions = [], questionIndex = 0, score = 0, solved = 0, canAnswer = true;
+
+    function shuffle(items) { const result = [...items]; for (let i = result.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [result[i], result[j]] = [result[j], result[i]]; } return result; }
+
+    function startGame() {
+      const affirmative = shuffle(simpleQuestions.filter((q) => q.form === "affirmative"));
+      const negative = shuffle(simpleQuestions.filter((q) => q.form === "negative"));
+      const interrogative = shuffle(simpleQuestions.filter((q) => q.form === "interrogative"));
+      roundQuestions = [];
+      for (let i = 0; i < questionsPerGame; i++) {
+        const pool = i % 3 === 0 ? affirmative : i % 3 === 1 ? negative : interrogative;
+        roundQuestions.push(pool[i % pool.length]);
+      }
+      questionIndex = 0; score = 0; solved = 0;
+      document.getElementById("score-display").textContent = "⭐ 0";
+      startScreen.classList.add("hidden"); endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden"); gameScreen.classList.add("flex");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      canAnswer = true;
+      const question = roundQuestions[questionIndex];
+      document.getElementById("question-count").textContent = `Frase ${questionIndex + 1} de ${roundQuestions.length}`;
+      document.getElementById("form-label").textContent = formLabels[question.form];
+      document.getElementById("scene-image").textContent = question.form === "negative"
+        ? `${question.image}🚫`
+        : question.form === "interrogative"
+          ? `${question.image}❓`
+          : question.image;
+      document.getElementById("scene-clue").textContent = question.form === "affirmative"
+        ? "Observa: o objeto está aqui!"
+        : question.form === "negative"
+          ? "Observa: o objeto não está aqui."
+          : "Observa: vamos perguntar se está aqui.";
+
+      feedback.textContent = "Completa apenas a estrutura da frase."; feedback.className = "mt-4 min-h-8 text-lg font-bold text-indigo-200";
+      nextButton.classList.add("hidden"); wordOptions.replaceChildren();
+
+      const prefix = ["There isn’t", "There aren’t", "There is", "There are", "Is there", "Are there"].find((item) => question.text.startsWith(item));
+      const remainder = question.text.slice(prefix.length);
+      sentencePreview.replaceChildren();
+      const gap = document.createElement("span");
+      gap.textContent = "________";
+      gap.className = "inline-block min-w-32 border-b-4 border-lime-300 text-lime-300";
+      sentencePreview.append(gap, document.createTextNode(remainder));
+
+      shuffle(["There is", "There isn’t", "Is there", "There are", "There aren’t", "Are there"]).forEach((option) => {
+        const button = document.createElement("button");
+        button.type = "button"; button.lang = "en";
+        button.textContent = option;
+        button.className = "min-h-16 rounded-2xl border-2 border-slate-600 bg-slate-900/70 px-3 py-3 text-lg font-bold text-white transition hover:border-lime-300 hover:bg-slate-700 sm:text-xl";
+        button.addEventListener("click", () => chooseWord(option, question, button));
+        wordOptions.appendChild(button);
+      });
+
+      progressBar.style.width = `${(questionIndex / roundQuestions.length) * 100}%`; progressTrack.setAttribute("aria-valuenow", String(questionIndex));
+      wordOptions.firstElementChild.focus();
+    }
+
+    function chooseWord(option, question, selectedButton) {
+      if (!canAnswer) return;
+      const expected = ["There isn’t", "There aren’t", "There is", "There are", "Is there", "Are there"]
+        .find((item) => question.text.startsWith(item));
+      if (option !== expected) {
+        feedback.textContent = "Quase! Observa a imagem e pensa se algo existe, não existe ou estás a perguntar.";
+        feedback.className = "mt-4 min-h-8 text-lg font-bold text-amber-200";
+        selectedButton.classList.remove("border-slate-600", "bg-slate-900/70"); selectedButton.classList.add("border-amber-400", "bg-amber-500/10"); selectedButton.disabled = true;
+        return;
+      }
+      canAnswer = false; solved++; score += 100;
+      document.getElementById("score-display").textContent = `⭐ ${score}`;
+      wordOptions.querySelectorAll("button").forEach((button) => { button.disabled = true; });
+      selectedButton.classList.remove("border-slate-600", "bg-slate-900/70"); selectedButton.classList.add("border-emerald-400", "bg-emerald-600/30");
+      const gap = sentencePreview.querySelector("span");
+      gap.textContent = expected;
+      gap.className = "inline-block min-w-24 border-b-4 border-emerald-400 text-emerald-300";
+      feedback.textContent = "Certo! Completaste a frase! ⭐"; feedback.className = "mt-4 min-h-8 text-lg font-bold text-emerald-300";
+      progressBar.style.width = `${((questionIndex + 1) / roundQuestions.length) * 100}%`; progressTrack.setAttribute("aria-valuenow", String(questionIndex + 1));
+      nextButton.textContent = questionIndex === roundQuestions.length - 1 ? "Ver resultado 🏆" : "Próxima frase →";
+      nextButton.classList.remove("hidden"); nextButton.focus();
+    }
+
+    function nextQuestion() {
+      questionIndex++;
+      if (questionIndex < roundQuestions.length) return loadQuestion();
+      gameScreen.classList.add("hidden"); gameScreen.classList.remove("flex"); endScreen.classList.remove("hidden"); endScreen.classList.add("flex");
+      document.getElementById("final-score").textContent = `${score} pontos`;
+      document.getElementById("accuracy-text").textContent = `Completaste ${solved} de ${roundQuestions.length} frases.`;
+      document.getElementById("final-emoji").textContent = solved === roundQuestions.length ? "🏆" : "✏️";
+      document.getElementById("replay-button").focus();
+    }
+
+    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("replay-button").addEventListener("click", startGame);
+    nextButton.addEventListener("click", nextQuestion);
+  </script>
+</body>
+</html>

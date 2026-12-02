@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f172a">
+  <title>Completa a Palavra - English Train</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Fredoka', cursive, sans-serif; user-select: none; -webkit-user-select: none; }
+    button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #f0abfc; outline-offset: 4px; }
+    input { user-select: text; -webkit-user-select: text; }
+    .bounce-emoji { animation: bounce 1.5s infinite alternate; }
+    @keyframes bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-10px); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 p-4 text-white sm:p-6">
+  <main class="mx-auto flex min-h-[calc(100vh-2rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-4 border-fuchsia-500/30 bg-slate-800 p-5 text-center shadow-2xl sm:min-h-[580px] sm:p-7">
+    <section id="start-screen" class="my-auto flex flex-col items-center justify-center space-y-5 py-4">
+      <a href="index.html" class="self-start rounded-full bg-slate-700 px-4 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">← Menu inicial</a>
+      <div class="bounce-emoji text-7xl" aria-hidden="true">🔤🧩</div>
+      <div>
+        <p class="text-sm font-bold uppercase tracking-[0.25em] text-fuchsia-300">English Train · 2.º ano</p>
+        <h1 class="mt-2 text-4xl font-black tracking-wide text-fuchsia-300 drop-shadow-md sm:text-5xl">COMPLETA A PALAVRA</h1>
+        <p class="mt-3 text-lg text-indigo-200">Descobre a palavra e escreve cada letra no seu lugar!</p>
+      </div>
+      <div class="w-full max-w-lg rounded-2xl border border-fuchsia-500/20 bg-slate-900/60 p-4 text-left text-sm text-slate-300">
+        <p class="mb-2 text-center text-base font-bold text-fuchsia-300">🎯 COMO JOGAR</p>
+        <ul class="space-y-1.5 pl-5">
+          <li class="list-disc">Lê a pista em português e observa todas as letras misturadas.</li>
+          <li class="list-disc">Até 5 letras: 1 pista; de 6 a 7: 2 pistas; de 8 a 9: 3 pistas, e assim sucessivamente.</li>
+          <li class="list-disc">Preenche os tracinhos que faltam para completar a palavra inglesa.</li>
+          <li class="list-disc">As palavras com mais de uma parte têm um espaço entre elas.</li>
+          <li class="list-disc">Treina cores, números até 20 e outras palavras.</li>
+        </ul>
+      </div>
+      <button id="start-button" type="button" class="rounded-full bg-gradient-to-r from-fuchsia-400 to-pink-400 px-9 py-4 text-xl font-extrabold text-slate-900 shadow-lg shadow-fuchsia-500/20 transition hover:scale-105 hover:from-fuchsia-300 hover:to-pink-300 active:scale-95">COMEÇAR A JOGAR 🔤</button>
+    </section>
+
+    <section id="game-screen" class="hidden flex-1 flex-col justify-between" aria-labelledby="question-title">
+      <div>
+        <header class="mb-4 flex items-center justify-between gap-2 rounded-2xl border border-slate-700 bg-slate-900/80 px-3 py-3 sm:px-4">
+          <a href="index.html" class="shrink-0 rounded-full bg-slate-700 px-3 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">Menu</a>
+          <p id="question-count" class="text-sm font-bold text-fuchsia-300 sm:text-base" aria-live="polite">Palavra 1</p>
+          <p id="score-display" class="shrink-0 text-base font-bold text-emerald-400 sm:text-lg" aria-label="Pontuação">⭐ 0</p>
+        </header>
+        <div class="mb-5 h-3 w-full overflow-hidden rounded-full border border-slate-700 bg-slate-900" role="progressbar" aria-label="Progresso do jogo" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+          <div id="progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-fuchsia-500 to-pink-300 transition-all duration-300"></div>
+        </div>
+        <div class="mb-4 flex items-center justify-between gap-2">
+          <span id="category-badge" class="rounded-full bg-fuchsia-700 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-fuchsia-100">Vocabulário</span>
+          <span id="letter-count" class="text-xs font-bold text-slate-400">0 letras</span>
+        </div>
+        <div class="mb-4 flex min-h-48 flex-col items-center justify-center rounded-3xl border-2 border-fuchsia-500/20 bg-slate-900/60 px-4 py-5">
+          <div id="word-emoji" class="text-7xl" aria-hidden="true">🔤</div>
+          <span class="mt-3 text-xs font-extrabold uppercase tracking-wider text-slate-400">Pista em português</span>
+          <h2 id="question-title" class="mt-1 text-2xl font-black text-white sm:text-3xl">---</h2>
+          <div id="number-context" class="mt-2 hidden text-6xl font-black text-fuchsia-300" aria-hidden="true"></div>
+        </div>
+        <p class="mb-2 text-sm font-bold text-slate-400">Todas as letras misturadas:</p>
+        <div id="scrambled-letters" class="mb-4 flex min-h-12 items-center justify-center gap-2" aria-label="Letras misturadas"></div>
+        <p id="letter-hint" class="mb-3 text-sm text-indigo-200">Escreve a palavra nos tracinhos.</p>
+        <div id="word-display" class="mb-4 flex min-h-12 flex-wrap items-center justify-center gap-x-1.5 gap-y-2 text-3xl font-black tracking-widest text-white sm:gap-x-2 sm:text-4xl" aria-label="Palavra incompleta"></div>
+      </div>
+      <form id="answer-form" class="mx-auto w-full max-w-lg" aria-label="Completar a palavra">
+        <button id="check-button" type="submit" class="min-h-14 rounded-2xl bg-fuchsia-400 px-8 py-3 font-extrabold text-slate-900 transition hover:bg-fuchsia-300 active:scale-95">VERIFICAR ✓</button>
+        <p id="feedback" class="mt-4 min-h-8 text-lg font-bold" role="status" aria-live="polite"></p>
+        <button id="next-button" type="button" class="mx-auto mt-2 hidden rounded-full bg-fuchsia-400 px-7 py-3 font-extrabold text-slate-900 transition hover:bg-fuchsia-300">Próxima palavra →</button>
+      </form>
+    </section>
+
+    <section id="end-screen" class="my-auto hidden flex-col items-center justify-center space-y-5 py-4" aria-labelledby="end-title">
+      <a href="index.html" class="self-start rounded-full bg-slate-700 px-4 py-2 text-sm font-bold text-slate-200 transition hover:bg-slate-600">← Menu inicial</a>
+      <div id="final-emoji" class="bounce-emoji text-8xl" aria-hidden="true">🏆</div>
+      <div>
+        <h2 id="end-title" class="text-3xl font-black text-fuchsia-300">MUITO BEM!</h2>
+        <p class="mt-2 text-lg text-slate-300">Terminaste esta ronda de palavras!</p>
+      </div>
+      <div class="my-2 w-full max-w-sm rounded-3xl border border-fuchsia-500/30 bg-slate-900/80 p-6">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pontuação final</p>
+        <p id="final-score" class="my-1 text-5xl font-black text-emerald-400">0 pontos</p>
+        <p id="accuracy-text" class="mt-2 text-sm font-semibold text-slate-300">Completaste 0 palavras.</p>
+      </div>
+      <button id="replay-button" type="button" class="rounded-full bg-gradient-to-r from-fuchsia-400 to-pink-400 px-8 py-4 text-lg font-extrabold text-slate-900 shadow-lg shadow-fuchsia-500/20 transition hover:scale-105 hover:from-fuchsia-300 hover:to-pink-300 active:scale-95">JOGAR OUTRA VEZ 🔄</button>
+    </section>
+  </main>
+
+  <script>
+    const words = [
+      ...[
+        ["red", "vermelho", "🔴", "#ef4444"], ["blue", "azul", "🔵", "#3b82f6"], ["yellow", "amarelo", "🟡", "#facc15"],
+        ["green", "verde", "🟢", "#22c55e"], ["brown", "castanho", "🟤", "#a16207"], ["orange", "cor de laranja", "🟠", "#f97316"],
+        ["pink", "cor-de-rosa", "🩷", "#ec4899"], ["purple", "roxo", "🟣", "#a855f7"], ["black", "preto", "⚫", "#111827"],
+        ["white", "branco", "⚪", "#f8fafc"], ["grey", "cinzento", "🩶", "#94a3b8"]
+      ].map(([answer, clue, emoji, color]) => ({ category: "Cores", answer, clue, emoji, color })),
+      ...[
+        ["one", "um", "1"], ["two", "dois", "2"], ["three", "três", "3"], ["four", "quatro", "4"], ["five", "cinco", "5"],
+        ["six", "seis", "6"], ["seven", "sete", "7"], ["eight", "oito", "8"], ["nine", "nove", "9"], ["ten", "dez", "10"],
+        ["eleven", "onze", "11"], ["twelve", "doze", "12"], ["thirteen", "treze", "13"], ["fourteen", "catorze", "14"],
+        ["fifteen", "quinze", "15"], ["sixteen", "dezasseis", "16"], ["seventeen", "dezassete", "17"], ["eighteen", "dezoito", "18"],
+        ["nineteen", "dezanove", "19"], ["twenty", "vinte", "20"]
+      ].map(([answer, clue, number]) => ({ category: "Números", answer, clue, emoji: "🔢", number })),
+      ...[
+        ["handbag", "mala de mão", "👜"], ["birds", "pássaros", "🐦"], ["apples", "maçãs", "🍎"], ["armchair", "poltrona", "🛋️"],
+        ["hair", "cabelo", "💇"], ["t-shirt", "t-shirt / camisola", "👕"], ["playing", "a brincar / a jogar", "🛝"],
+        ["sleeping", "a dormir", "😴"], ["reading", "a ler", "📖"], ["wearing", "a usar / a vestir", "👗"], ["some", "alguns / algumas", "🧺"],
+        ["window", "janela", "🪟"], ["helicopter", "helicóptero", "🚁"], ["children", "crianças", "🧒"], ["how many", "quantos / quantas", "❓"],
+        ["what", "o quê / que", "❔"], ["where", "onde", "📍"], ["chair", "cadeira", "🪑"], ["talking", "a falar", "💬"],
+        ["speaking", "a falar", "🗣️"], ["cooking", "a cozinhar", "🍳"], ["doing", "a fazer", "🛠️"], ["man", "homem", "👨"],
+        ["woman", "mulher", "👩"], ["lorry", "camião", "🚚"], ["hat", "chapéu", "🧢"], ["jacket", "casaco", "🧥"],
+        ["dress", "vestido", "👗"], ["shoes", "sapatos", "👟"], ["sun", "sol", "☀️"], ["tiger", "tigre", "🐅"],
+        ["horse", "cavalo", "🐎"], ["zoo", "jardim zoológico", "🦒"], ["peas", "ervilhas", "🫛"], ["bedroom", "quarto", "🛏️"],
+        ["bed", "cama", "🛌"], ["radio", "rádio", "📻"], ["boat", "barco", "🛶"], ["hockey", "hóquei", "🏑"],
+        ["crocodile", "crocodilo", "🐊"], ["get", "obter / conseguir", "🎁"], ["foot", "pé", "🦶"], ["today", "hoje", "📅"],
+        ["house", "casa", "🏠"], ["family name", "apelido", "👪"], ["wall", "parede", "🧱"], ["shell", "concha", "🐚"],
+        ["fish", "peixe", "🐟"], ["chips", "batatas fritas", "🍟"], ["dinner", "jantar", "🍽️"], ["want", "querer", "🙋"],
+        ["new", "novo / nova", "✨"], ["doll", "boneca", "🪆"], ["floor", "chão / pavimento", "🧹"], ["toybox", "caixa de brinquedos", "🧸"],
+        ["find", "encontrar", "🔎"], ["bookcase", "estante de livros", "📚"], ["skirt", "saia", "👗"], ["trousers", "calças", "👖"],
+        ["socks", "meias", "🧦"]
+      ].map(([answer, clue, emoji]) => ({ category: "Vocabulário", answer, clue, emoji }))
+    ];
+    const ROUND_SIZE = 10;
+    const startScreen = document.getElementById("start-screen");
+    const gameScreen = document.getElementById("game-screen");
+    const endScreen = document.getElementById("end-screen");
+    const answerForm = document.getElementById("answer-form");
+    const wordDisplay = document.getElementById("word-display");
+    const feedback = document.getElementById("feedback");
+    const nextButton = document.getElementById("next-button");
+    const progressBar = document.getElementById("progress-bar");
+    const progressTrack = progressBar.parentElement;
+    let roundWords = [];
+    let questionIndex = 0;
+    let score = 0;
+    let correctAnswers = 0;
+    let letterInputs = [];
+    let currentMissingLetters = "";
+    let currentRevealedLetters = "";
+    let canAnswer = true;
+
+    function shuffle(items) {
+      const shuffled = [...items];
+      for (let index = shuffled.length - 1; index > 0; index--) {
+        const randomIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function scrambleLetters(answer) {
+      const letters = answer.replace(/[^a-z]/gi, "").toLowerCase().split("");
+      let scrambled = shuffle(letters);
+      if (scrambled.length > 1 && scrambled.every((letter, index) => letter === letters[index])) {
+        scrambled = [...scrambled.slice(1), scrambled[0]];
+      }
+      return scrambled;
+    }
+
+    function startGame() {
+      roundWords = shuffle(words).slice(0, ROUND_SIZE);
+      questionIndex = 0;
+      score = 0;
+      correctAnswers = 0;
+      document.getElementById("score-display").textContent = "⭐ 0";
+      progressTrack.setAttribute("aria-valuemax", String(roundWords.length));
+      startScreen.classList.add("hidden");
+      endScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+      gameScreen.classList.add("flex");
+      loadQuestion();
+    }
+
+    function loadQuestion() {
+      canAnswer = true;
+      nextButton.classList.add("hidden");
+      const checkButton = document.getElementById("check-button");
+      checkButton.disabled = false;
+      checkButton.classList.remove("opacity-50", "cursor-not-allowed");
+      const word = roundWords[questionIndex];
+      const answerLetters = word.answer.replace(/[^a-z]/gi, "").toLowerCase();
+      const revealedCount = Math.min(answerLetters.length - 1, Math.max(1, Math.ceil((answerLetters.length - 5) / 2) + 1));
+      const revealedPositions = new Set(shuffle(answerLetters.split("").map((_, index) => index)).slice(0, revealedCount));
+      const scrambled = scrambleLetters(word.answer);
+      currentMissingLetters = answerLetters.split("").filter((_, index) => !revealedPositions.has(index)).join("");
+      currentRevealedLetters = answerLetters.split("").filter((_, index) => revealedPositions.has(index)).join("");
+      letterInputs = [];
+      document.getElementById("question-count").textContent = `Palavra ${questionIndex + 1} de ${roundWords.length}`;
+      document.getElementById("category-badge").textContent = word.category;
+      document.getElementById("word-emoji").textContent = word.emoji;
+      document.getElementById("question-title").textContent = word.clue;
+      document.getElementById("number-context").textContent = word.number || "";
+      document.getElementById("number-context").classList.toggle("hidden", !word.number);
+      document.getElementById("letter-count").textContent = `${answerLetters.length} ${answerLetters.length === 1 ? "letra" : "letras"}`;
+      document.getElementById("letter-hint").textContent = `${revealedCount} ${revealedCount === 1 ? "letra já está" : "letras já estão"} no sítio certo. Preenche os tracinhos que faltam.`;
+      const scrambledLetters = document.getElementById("scrambled-letters");
+      scrambledLetters.replaceChildren();
+      scrambled.forEach((letter) => {
+        const tile = document.createElement("span");
+        tile.className = "inline-flex h-10 min-w-10 items-center justify-center rounded-xl border border-fuchsia-300/30 bg-fuchsia-500/15 px-3 text-xl font-black uppercase text-fuchsia-200 transition-all duration-200";
+        tile.textContent = letter;
+        tile.dataset.letter = letter;
+        scrambledLetters.appendChild(tile);
+      });
+      scrambledLetters.setAttribute("aria-label", `Letras misturadas: ${scrambled.join(" ")}`);
+      wordDisplay.replaceChildren();
+      let position = 0;
+      let answerPosition = 0;
+      word.answer.toLowerCase().split("").forEach((letter, index) => {
+        if (letter === " ") {
+          const gap = document.createElement("span");
+          gap.className = "mx-1 w-3";
+          gap.setAttribute("aria-hidden", "true");
+          wordDisplay.appendChild(gap);
+          return;
+        }
+        if (!/[a-z]/.test(letter)) {
+          const separator = document.createElement("span");
+          separator.className = "px-0.5 text-fuchsia-200";
+          separator.textContent = letter;
+          separator.setAttribute("aria-hidden", "true");
+          wordDisplay.appendChild(separator);
+          return;
+        }
+        if (revealedPositions.has(answerPosition)) {
+          const character = document.createElement("span");
+          character.className = "inline-flex min-w-7 justify-center border-b-4 border-emerald-400 px-1 text-emerald-300 sm:min-w-9";
+          character.textContent = letter;
+          character.setAttribute("aria-hidden", "true");
+          wordDisplay.appendChild(character);
+          answerPosition++;
+          return;
+        }
+        const input = document.createElement("input");
+        input.type = "text";
+        input.maxLength = 1;
+        input.autocomplete = "off";
+        input.autocapitalize = "none";
+        input.spellcheck = false;
+        input.inputMode = "text";
+        input.className = "inline-flex h-12 w-8 min-w-7 justify-center rounded-t-md border-0 border-b-4 border-slate-500 bg-transparent p-0 text-center text-3xl font-black lowercase text-white outline-none transition focus:border-fuchsia-300 focus:bg-fuchsia-500/10 sm:w-10 sm:text-4xl";
+        input.setAttribute("aria-label", `Letra em falta ${position + 1} de ${currentMissingLetters.length}`);
+        input.setAttribute("aria-describedby", "letter-hint feedback");
+        input.dataset.position = String(position++);
+        input.addEventListener("input", handleLetterInput);
+        input.addEventListener("keydown", handleLetterKeydown);
+        letterInputs.push(input);
+        wordDisplay.appendChild(input);
+        answerPosition++;
+      });
+      wordDisplay.setAttribute("aria-label", `Palavra com ${revealedCount} letras colocadas e ${currentMissingLetters.length} tracinhos por preencher.`);
+      updateScrambledLetterUsage();
+      feedback.textContent = "";
+      feedback.className = "mt-4 min-h-8 text-lg font-bold";
+      progressBar.style.width = `${(questionIndex / roundWords.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(questionIndex));
+      letterInputs[0]?.focus();
+    }
+
+    function handleLetterInput(event) {
+      const input = event.currentTarget;
+      input.value = input.value.toLowerCase().replace(/[^a-z]/g, "").slice(-1);
+      updateScrambledLetterUsage();
+      if (input.value) letterInputs[letterInputs.indexOf(input) + 1]?.focus();
+    }
+
+    function updateScrambledLetterUsage() {
+      const usedLetters = [...currentRevealedLetters, ...letterInputs.map((input) => input.value).join("")];
+      const remainingCounts = usedLetters.reduce((counts, letter) => {
+        counts[letter] = (counts[letter] || 0) + 1;
+        return counts;
+      }, {});
+      document.querySelectorAll("#scrambled-letters [data-letter]").forEach((tile) => {
+        const letter = tile.dataset.letter;
+        const used = remainingCounts[letter] > 0;
+        tile.classList.toggle("opacity-40", used);
+        tile.classList.toggle("line-through", used);
+        tile.classList.toggle("decoration-2", used);
+        if (used) remainingCounts[letter]--;
+      });
+    }
+
+    function handleLetterKeydown(event) {
+      if (event.key !== "Backspace" || event.currentTarget.value) return;
+      const currentIndex = letterInputs.indexOf(event.currentTarget);
+      if (currentIndex > 0) {
+        letterInputs[currentIndex - 1].focus();
+        letterInputs[currentIndex - 1].value = "";
+        updateScrambledLetterUsage();
+      }
+    }
+
+    function checkAnswer(event) {
+      event.preventDefault();
+      if (!canAnswer) return;
+      if (letterInputs.some((input) => !input.value)) {
+        feedback.textContent = "Preenche todos os tracinhos primeiro!";
+        feedback.className = "mt-4 min-h-8 text-lg font-bold text-amber-200";
+        letterInputs.find((input) => !input.value)?.focus();
+        return;
+      }
+      const answer = letterInputs.map((input) => input.value).join("");
+      const word = roundWords[questionIndex];
+      const expected = currentMissingLetters;
+      if (answer !== expected) {
+        feedback.textContent = "Ainda não. Tenta outra vez! Confere as letras misturadas.";
+        feedback.className = "mt-4 min-h-8 text-lg font-bold text-amber-200";
+        letterInputs.forEach((input) => { input.value = ""; });
+        updateScrambledLetterUsage();
+        letterInputs[0]?.focus();
+        return;
+      }
+      canAnswer = false;
+      correctAnswers++;
+      score += 100;
+      document.getElementById("score-display").textContent = `⭐ ${score}`;
+      letterInputs.forEach((input, index) => {
+        const letter = document.createElement("span");
+        letter.className = "inline-flex min-w-7 justify-center border-b-4 border-emerald-400 px-1 text-emerald-300 sm:min-w-9";
+        letter.textContent = expected[index];
+        letter.setAttribute("aria-hidden", "true");
+        input.replaceWith(letter);
+      });
+      document.getElementById("check-button").disabled = true;
+      document.getElementById("check-button").classList.add("opacity-50", "cursor-not-allowed");
+      wordDisplay.setAttribute("aria-label", `Resposta correta: ${word.answer}.`);
+      feedback.textContent = `Muito bem! ${word.answer.toUpperCase()}! ⭐`;
+      feedback.className = "mt-4 min-h-8 text-lg font-bold text-emerald-300";
+      progressBar.style.width = `${((questionIndex + 1) / roundWords.length) * 100}%`;
+      progressTrack.setAttribute("aria-valuenow", String(questionIndex + 1));
+      nextButton.textContent = questionIndex === roundWords.length - 1 ? "Ver resultado 🏆" : "Próxima palavra →";
+      nextButton.classList.remove("hidden");
+      nextButton.focus();
+    }
+
+    function nextQuestion() {
+      questionIndex++;
+      if (questionIndex < roundWords.length) loadQuestion();
+      else endGame();
+    }
+
+    function endGame() {
+      gameScreen.classList.add("hidden");
+      gameScreen.classList.remove("flex");
+      endScreen.classList.remove("hidden");
+      endScreen.classList.add("flex");
+      document.getElementById("final-score").textContent = `${score} pontos`;
+      document.getElementById("accuracy-text").textContent = `Completaste ${correctAnswers} de ${roundWords.length} palavras.`;
+      document.getElementById("final-emoji").textContent = correctAnswers === roundWords.length ? "🏆" : "🌟";
+      document.getElementById("replay-button").focus();
+    }
+
+    document.getElementById("start-button").addEventListener("click", startGame);
+    document.getElementById("replay-button").addEventListener("click", startGame);
+    nextButton.addEventListener("click", nextQuestion);
+    answerForm.addEventListener("submit", checkAnswer);
+  </script>
+</body>
+</html>
